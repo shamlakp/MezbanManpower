@@ -106,11 +106,11 @@ class _ApplicantRegisterScreenState extends State<ApplicantRegisterScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: IndigoColor.c50,
+                    color: TealColor.c50,
                     shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: IndigoColor.c200.withOpacity(0.4), blurRadius: 20, offset: const Offset(0, 8))],
+                    boxShadow: [BoxShadow(color: TealColor.c200.withOpacity(0.4), blurRadius: 20, offset: const Offset(0, 8))],
                   ),
-                  child: Icon(Icons.person_search_rounded, size: 42, color: IndigoColor.c500),
+                  child: Icon(Icons.person_search_rounded, size: 42, color: TealColor.c500),
                 ),
               ),
               const SizedBox(height: 24),
@@ -177,7 +177,7 @@ class _ApplicantRegisterScreenState extends State<ApplicantRegisterScreen> {
                             ? const Center(child: CircularProgressIndicator())
                             : CustomButton(
                                 onPressed: _handleAction,
-                                buttonBgColor: IndigoColor.c500,
+                                buttonBgColor: TealColor.c500,
                                 fontColor: NeutralColor.c50,
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -193,7 +193,7 @@ class _ApplicantRegisterScreenState extends State<ApplicantRegisterScreen> {
                         Text('Already have an account? ', style: TextStyle(color: (isDark ? Colors.white60 : NeutralColor.c600))),
                         GestureDetector(
                           onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
-                          child: Text('Sign In', style: TextStyle(color: IndigoColor.c500, fontWeight: FontWeight.w800)),
+                          child: Text('Sign In', style: TextStyle(color: TealColor.c500, fontWeight: FontWeight.w800)),
                         ),
                       ],
                     ),
@@ -230,7 +230,7 @@ class _ApplicantRegisterScreenState extends State<ApplicantRegisterScreen> {
       style: TextStyle(fontWeight: FontWeight.w600, color: enabled ? (isDark ? Colors.white : NeutralColor.c900) : (isDark ? Colors.white54 : NeutralColor.c500)),
       hintText: label,
       hintStyle: TextStyle(color: (isDark ? Colors.white54 : NeutralColor.c500), fontWeight: FontWeight.w500),
-      prefixIcon: Icon(icon, color: enabled ? IndigoColor.c500 : NeutralColor.c400, size: 20),
+      prefixIcon: Icon(icon, color: enabled ? TealColor.c500 : NeutralColor.c400, size: 20),
       suffixIcon: isPassword
           ? IconButton(
               icon: Icon(obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
@@ -240,7 +240,7 @@ class _ApplicantRegisterScreenState extends State<ApplicantRegisterScreen> {
           : null,
       fillColor: enabled ? (isDark ? const Color(0xFF1E1E1E) : NeutralColor.c100) : (isDark ? const Color(0xFF2C2C2C) : NeutralColor.c200),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: (isDark ? const Color(0xFF2C2C2C) : NeutralColor.c200))),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: IndigoColor.c500, width: 1.5)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: TealColor.c500, width: 1.5)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
     );
   }
@@ -260,7 +260,7 @@ class _StepIndicator extends StatelessWidget {
         if (i.isOdd) {
           final lineStep = i ~/ 2;
           return Expanded(
-            child: Container(height: 2, color: lineStep < step ? IndigoColor.c500 : (isDark ? const Color(0xFF2C2C2C) : NeutralColor.c200)),
+            child: Container(height: 2, color: lineStep < step ? TealColor.c500 : (isDark ? const Color(0xFF2C2C2C) : NeutralColor.c200)),
           );
         }
         final idx = i ~/ 2;
@@ -273,19 +273,19 @@ class _StepIndicator extends StatelessWidget {
               width: 32, height: 32,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: done ? IndigoColor.c500 : (active ? IndigoColor.c50 : (isDark ? const Color(0xFF2C2C2C) : NeutralColor.c200)),
-                border: Border.all(color: active ? IndigoColor.c500 : Colors.transparent, width: 2),
+                color: done ? TealColor.c500 : (active ? TealColor.c50 : (isDark ? const Color(0xFF2C2C2C) : NeutralColor.c200)),
+                border: Border.all(color: active ? TealColor.c500 : Colors.transparent, width: 2),
               ),
               child: Center(
                 child: done
                     ? const Icon(Icons.check_rounded, color: Colors.white, size: 16)
                     : Text('${idx + 1}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,
-                        color: active ? IndigoColor.c500 : (isDark ? Colors.white60 : NeutralColor.c600))),
+                        color: active ? TealColor.c500 : (isDark ? Colors.white60 : NeutralColor.c600))),
               ),
             ),
             const SizedBox(height: 4),
             Text(labels[idx], style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600,
-                color: active ? IndigoColor.c500 : (isDark ? Colors.white54 : NeutralColor.c500))),
+                color: active ? TealColor.c500 : (isDark ? Colors.white54 : NeutralColor.c500))),
           ],
         );
       }),

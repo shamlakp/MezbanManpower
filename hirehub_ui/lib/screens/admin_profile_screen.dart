@@ -16,6 +16,8 @@ class AdminProfileScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+
+        
         title: const Text('Logout'),
         content: const Text('Are you sure you want to logout?'),
         actions: [
@@ -57,7 +59,7 @@ class AdminProfileScreen extends StatelessWidget {
               children: [
                 const CircleAvatar(
                   radius: 50,
-                  backgroundColor: Color(0xFF673AB7),
+                  backgroundColor: Color(0xFF14AA9E),
                   child: Icon(Icons.admin_panel_settings, size: 60, color: Colors.white),
                 ),
                 const SizedBox(height: 24),
@@ -66,7 +68,7 @@ class AdminProfileScreen extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A237E),
+                    color: Color(0xFF0A2E2B),
                   ),
                 ),
                 if (email.isNotEmpty) ...[
@@ -97,7 +99,7 @@ class AdminProfileScreen extends StatelessWidget {
                     context,
                     MaterialPageRoute(builder: (_) => const ModernChatScreen()),
                   ),
-                  color: const Color(0xFF4F46E5),
+                  color: const Color(0xFF14AA9E),
                 ),
                 const SizedBox(height: 32),
                 SizedBox(

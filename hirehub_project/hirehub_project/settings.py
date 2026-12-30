@@ -38,7 +38,7 @@ env.read_env(BASE_DIR / '.env')
 SECRET_KEY = env('SECRET_KEY', default='django-insecure-dev-key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env.bool('DEBUG', True)
+DEBUG = env.bool('DEBUG', False)
 
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1', '.pythonanywhere.com'])
 
@@ -187,8 +187,9 @@ EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='shamlawrk.347@gmail.com')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
 
 # OTP Settings
-OTP_TEST_MODE = env.bool('OTP_TEST_MODE', default=DEBUG) # Enable by default in debug
-
+# Return the registration OTP in the API response (only for local dev / demos
+# without an SMS provider). Password-reset OTPs are NEVER returned.
+OTP_RETURN_IN_RESPONSE = env.bool('OTP_RETURN_IN_RESPONSE', default=False)
 # CORS Settings
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_URLS_REGEX = r'^.*$'
@@ -210,6 +211,10 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.TokenAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
+    'DEFAULT_THROTTLE_RATES': {
+        'otp': '10/hour',
+    },
+
 }
 
 # trigger reload again

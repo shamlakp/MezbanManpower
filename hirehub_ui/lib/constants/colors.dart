@@ -74,16 +74,16 @@ class SuccessColor {
   static const Color c900 = Color.fromARGB(255, 18,  90,  32);
 }
 
-class IndigoColor {
-  IndigoColor._();
-  static const Color c50  = Color.fromARGB(255, 232, 237, 255); // Ultra light indigo
-  static const Color c100 = Color.fromARGB(255, 205, 215, 255);
-  static const Color c200 = Color.fromARGB(255, 175, 190, 255);
-  static const Color c300 = Color.fromARGB(255, 145, 163, 245);
-  static const Color c400 = Color.fromARGB(255, 115, 135, 230);
-  static const Color c500 = Color.fromARGB(255, 85,  108, 210); // Main indigo
-  static const Color c600 = Color.fromARGB(255, 65,  85,  195);
-  static const Color c700 = Color.fromARGB(255, 50,  67,  178);
-  static const Color c800 = Color.fromARGB(255, 38,  52,  155);
-  static const Color c900 = Color.fromARGB(255, 28,  40,  130);
+class TealColor {
+  TealColor._();
+  static const Color c50  = Color.fromARGB(255, 230, 250, 248); // Ultra light teal
+  static const Color c100 = Color.fromARGB(255, 195, 240, 235);
+  static const Color c200 = Color.fromARGB(255, 155, 225, 218);
+  static const Color c300 = Color.fromARGB(255, 110, 208, 198);
+  static const Color c400 = Color.fromARGB(255, 70,  190, 180);
+  static const Color c500 = Color.fromARGB(255, 20,  170, 158); // Main teal
+  static const Color c600 = Color.fromARGB(255, 15,  148, 138);
+  static const Color c700 = Color.fromARGB(255, 10,  125, 116);
+  static const Color c800 = Color.fromARGB(255, 8,   102, 95);
+  static const Color c900 = Color.fromARGB(255, 5,   78,  72);
 }

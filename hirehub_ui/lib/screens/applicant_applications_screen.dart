@@ -217,7 +217,7 @@ class _ApplicantApplicationsScreenState extends State<ApplicantApplicationsScree
         display = 'MEDICAL TEST';
         break;
       case 'visa':
-        color = const Color(0xFF3B82F6);
+        color = const Color(0xFF14AA9E);
         display = 'VISA PROCESSING';
         break;
       case 'ticket':

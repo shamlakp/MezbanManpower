@@ -3,12 +3,16 @@ import 'colors.dart';
 
 // ─────────────────────────────────────────────
 //  HireHub Light Theme
+
 // ─────────────────────────────────────────────
 
 ThemeData lightTheme = ThemeData(
   useMaterial3: true,
   fontFamily: 'Inter',
-  scaffoldBackgroundColor: NeutralColor.c50, // rgb(252, 252, 253) near-white
+  scaffoldBackgroundColor: NeutralColor.c50, // rgb(252, 252, 253) n21
+  
+  
+  ear-white
 
   colorScheme: const ColorScheme.light(
     // ── Backgrounds ───────────────────────────────────────────
@@ -20,8 +24,8 @@ ThemeData lightTheme = ThemeData(
     primaryContainer: BrandColor.c50,         // rgb(235, 244, 255) ultra-light blue
 
     // ── Secondary / Accent ────────────────────────────────────
-    secondary:          IndigoColor.c400,     // rgb(115, 135, 230) soft indigo
-    secondaryContainer: IndigoColor.c50,      // rgb(232, 237, 255) ultra-light indigo
+    secondary:          TealColor.c400,     // rgb(70, 190, 180) soft teal
+    secondaryContainer: TealColor.c50,      // rgb(230, 250, 248) ultra-light teal
 
     // ── On-Colors (text / icons) ──────────────────────────────
     onBackground:     NeutralColor.c900,      // rgb(25, 28, 40)  near-black text

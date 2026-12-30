@@ -216,8 +216,8 @@ class _LoginScreenState extends State<LoginScreen> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: isDark 
-                    ? [const Color(0xFF0F172A), const Color(0xFF1E1B4B)] 
-                    : [const Color(0xFFE0E7FF), const Color(0xFFF8FAFC)],
+                    ? [const Color(0xFF0F172A), const Color(0xFF0A2E2B)] 
+                    : [const Color(0xFFE6FAF8), const Color(0xFFF8FAFC)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -233,7 +233,7 @@ class _LoginScreenState extends State<LoginScreen> {
               height: 300,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF4F46E5).withValues(alpha: 0.3),
+                color: const Color(0xFF14AA9E).withValues(alpha: 0.3),
               ),
             ),
           ),
@@ -245,7 +245,7 @@ class _LoginScreenState extends State<LoginScreen> {
               height: 250,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF06B6D4).withValues(alpha: 0.3),
+                color: const Color(0xFF0A7D74).withValues(alpha: 0.3),
               ),
             ),
           ),

@@ -2,6 +2,8 @@
 
 This document provides a comprehensive overview of the HireHub platform, detailing the architecture, data models, and features for both the frontend and backend.
 
+
+
 ---
 
 ## 1. Project Overview

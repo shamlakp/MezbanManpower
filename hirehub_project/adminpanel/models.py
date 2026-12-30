@@ -1,3 +1,6 @@
+
+import hmac
+import secrets
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.urls import reverse
@@ -45,10 +48,13 @@ class PlatformSettings(models.Model):
         return "Platform Global Settings"
 
 class OTPVerification(models.Model):
+    MAX_ATTEMPTS = 5
+
     mobile_number = models.CharField(max_length=20, unique=True)
     otp = models.CharField(max_length=6)
     created_at = models.DateTimeField(auto_now_add=True)
     is_verified = models.BooleanField(default=False)
+    attempts = models.PositiveSmallIntegerField(default=0)
 
     def is_valid(self):
         # OTP is valid for 10 minutes
@@ -56,10 +62,21 @@ class OTPVerification(models.Model):
         return delta.total_seconds() < 600
 
     def generate_otp(self):
-        self.otp = str(random.randint(100000, 999999))
+        self.otp = str(secrets.randbelow(900000) + 100000)
         self.created_at = timezone.now()
         self.is_verified = False
+        self.attempts = 0
         self.save()
+
+    def check_otp(self, candidate):
+        """Constant-time check with expiry and a limit on wrong guesses."""
+        if self.attempts >= self.MAX_ATTEMPTS or not self.is_valid():
+            return False
+        if hmac.compare_digest(self.otp, str(candidate)):
+            return True
+        self.attempts += 1
+        self.save(update_fields=['attempts'])
+        return False
 
 class AdminNotification(models.Model):
     message = models.CharField(max_length=255)

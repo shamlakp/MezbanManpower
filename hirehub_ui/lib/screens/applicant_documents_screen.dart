@@ -183,7 +183,6 @@ class _ApplicantDocumentsScreenState extends State<ApplicantDocumentsScreen> {
                               fontColor: Colors.white,
                               width: 80,
                               height: 36,
-                              padding: EdgeInsets.zero,
                               textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                             )
                           else

@@ -198,6 +198,13 @@ def ajax_delete_job(request, job_id):
     return JsonResponse({'success': False, 'error': 'Invalid request'})
 
 
+from rest_framework.throttling import AnonRateThrottle
+
+
+class OTPRateThrottle(AnonRateThrottle):
+    scope = 'otp'
+
+
 class LoginAPI(APIView):
     def post(self, request):
         mobile_number = request.data.get('mobile_number') or request.data.get('username')
@@ -219,79 +226,66 @@ class LoginAPI(APIView):
         return Response({'error': 'Invalid Credentials'}, status=status.HTTP_400_BAD_REQUEST)
 
 class SendOTPAPI(APIView):
+    """Registration OTP. The code is only returned in the response when
+    OTP_RETURN_IN_RESPONSE is on (local dev / demo without an SMS provider)."""
     permission_classes = [AllowAny]
+    throttle_classes = [OTPRateThrottle]
+
     def post(self, request):
         mobile_number = request.data.get('mobile_number')
         if not mobile_number:
             return Response({'error': 'Mobile number is required.'}, status=status.HTTP_400_BAD_REQUEST)
-        
+
         # Check if mobile_number is already registered
         if CustomUser.objects.filter(mobile_number=mobile_number).exists() or CustomUser.objects.filter(username=mobile_number).exists():
             return Response({'error': 'Mobile number is already registered.'}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            otp_obj, created = OTPVerification.objects.get_or_create(mobile_number=mobile_number)
+            otp_obj, _ = OTPVerification.objects.get_or_create(mobile_number=mobile_number)
             otp_obj.generate_otp()
-            
-            # Handle Test Mode without SMS
-            if getattr(settings, 'OTP_TEST_MODE', False):
-                logger.info(f"OTP_TEST_MODE: Skipping SMS to {mobile_number}, code is {otp_obj.otp}")
+
+            if getattr(settings, 'OTP_RETURN_IN_RESPONSE', False):
+                logger.info("Registration OTP generated for %s (returned in response)", mobile_number)
                 return Response({
-                    'message': 'OTP generated (Test Mode)',
-                    'otp': otp_obj.otp, # Return OTP only in test mode
-                    'is_test': True
+                    'message': 'OTP generated (demo mode, no SMS provider).',
+                    'otp': otp_obj.otp,
+                    'is_test': True,
                 }, status=status.HTTP_200_OK)
 
-            # Bypass SMS for free hosting tier and return the OTP directly
-            logger.info(f"Free Tier Mode: Skipping SMS to {mobile_number}, code is {otp_obj.otp}")
-            return Response({
-                'message': 'OTP generated successfully. Auto-filling for testing/free tier.',
-                'otp': otp_obj.otp,
-                'is_test': True
-            }, status=status.HTTP_200_OK)
-            
-        except Exception as e:
-            logger.error(f"Database error in SendOTPAPI for {mobile_number}: {str(e)}")
-            return Response({
-                'error': 'Server error. Please ensure database migrations are updated.',
-                'detail': str(e)
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            # TODO: send otp_obj.otp through an SMS provider here.
+            return Response({'message': 'OTP sent.'}, status=status.HTTP_200_OK)
+
+        except Exception:
+            logger.exception("Error in SendOTPAPI")
+            return Response({'error': 'Server error. Please try again later.'},
+                            status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class VerifyOTPAPI(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [OTPRateThrottle]
+
     def post(self, request):
         try:
             mobile_number = request.data.get('mobile_number')
-            otp = request.data.get('otp')
-            
+            otp = str(request.data.get('otp') or '')
+
             if not mobile_number or not otp:
                 return Response({'error': 'Mobile number and OTP are required.'}, status=status.HTTP_400_BAD_REQUEST)
-                
+
             otp_obj = OTPVerification.objects.filter(mobile_number=mobile_number).first()
             if not otp_obj:
                 return Response({'error': 'No OTP found for this mobile number.'}, status=status.HTTP_400_BAD_REQUEST)
-                
-            # Handle Test Mode ANY OTP
-            if getattr(settings, 'OTP_TEST_MODE', False):
-                otp_obj.is_verified = True
-                otp_obj.save()
-                return Response({'message': 'Mobile number verified successfully (Test Mode).'}, status=status.HTTP_200_OK)
 
-            if not otp_obj.is_valid():
-                return Response({'error': 'OTP has expired.'}, status=status.HTTP_400_BAD_REQUEST)
-                
-            if otp_obj.otp != otp:
-                return Response({'error': 'Invalid OTP.'}, status=status.HTTP_400_BAD_REQUEST)
-                
+            if not otp_obj.check_otp(otp):
+                return Response({'error': 'Invalid or expired OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+
             otp_obj.is_verified = True
-            otp_obj.save()
+            otp_obj.save(update_fields=['is_verified'])
             return Response({'message': 'Mobile number verified successfully.'}, status=status.HTTP_200_OK)
-        except Exception as e:
-            logger.error(f"Error in VerifyOTPAPI: {str(e)}")
-            return Response({
-                'error': 'Verification failed due to a server error.',
-                'detail': str(e)
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        except Exception:
+            logger.exception("Error in VerifyOTPAPI")
+            return Response({'error': 'Verification failed due to a server error.'},
+                            status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class RegisterAPI(APIView):
     permission_classes = [AllowAny]
@@ -357,78 +351,74 @@ class MeAPI(APIView):
         return Response(data, status=status.HTTP_200_OK)
 
 class ForgotPasswordSendOTPAPI(APIView):
+    """Password-reset OTP. It is NEVER returned in the response: it is emailed
+    to the address on the account. The reply is identical whether or not the
+    account exists, so numbers cannot be probed."""
     permission_classes = [AllowAny]
+    throttle_classes = [OTPRateThrottle]
+
+    GENERIC_REPLY = {'message': 'If an account with this number exists and has an email address, a reset code has been sent to it.'}
+
     def post(self, request):
         mobile_number = request.data.get('mobile_number')
         if not mobile_number:
             return Response({'error': 'Mobile number is required.'}, status=status.HTTP_400_BAD_REQUEST)
-        
-        # Check if mobile_number is registered
-        if not CustomUser.objects.filter(mobile_number=mobile_number).exists() and not CustomUser.objects.filter(username=mobile_number).exists():
-            return Response({'error': 'No account found with this mobile number.'}, status=status.HTTP_404_NOT_FOUND)
+
+        user = (CustomUser.objects.filter(mobile_number=mobile_number).first()
+                or CustomUser.objects.filter(username=mobile_number).first())
+        if not user or not user.email:
+            return Response(self.GENERIC_REPLY, status=status.HTTP_200_OK)
 
         try:
-            otp_obj, created = OTPVerification.objects.get_or_create(mobile_number=mobile_number)
+            otp_obj, _ = OTPVerification.objects.get_or_create(mobile_number=mobile_number)
             otp_obj.generate_otp()
-            
-            # Handle Test Mode without SMS
-            if getattr(settings, 'OTP_TEST_MODE', False):
-                logger.info(f"OTP_TEST_MODE (Forgot Password): Skipping SMS to {mobile_number}, code is {otp_obj.otp}")
-                return Response({
-                    'message': 'OTP generated (Test Mode)',
-                    'otp': otp_obj.otp, # Return OTP only in test mode
-                    'is_test': True
-                }, status=status.HTTP_200_OK)
-
-            # Bypass SMS for free hosting tier and return the OTP directly
-            logger.info(f"Free Tier Mode (Forgot Password): Skipping SMS to {mobile_number}, code is {otp_obj.otp}")
-            return Response({
-                'message': 'OTP generated successfully. Auto-filling for testing/free tier.',
-                'otp': otp_obj.otp,
-                'is_test': True
-            }, status=status.HTTP_200_OK)
-            
-        except Exception as e:
-            logger.error(f"Database error in ForgotPasswordSendOTPAPI for {mobile_number}: {str(e)}")
-            return Response({
-                'error': 'Server error. Please ensure database migrations are updated.',
-                'detail': str(e)
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            send_mail(
+                subject='Mezban Manpower password reset code',
+                message=f'Your password reset code is {otp_obj.otp}. It is valid for 10 minutes. '
+                        'If you did not request this, ignore this email.',
+                from_email=settings.EMAIL_HOST_USER,
+                recipient_list=[user.email],
+                fail_silently=False,
+            )
+        except Exception:
+            logger.exception("Error in ForgotPasswordSendOTPAPI")
+        return Response(self.GENERIC_REPLY, status=status.HTTP_200_OK)
 
 class ResetPasswordAPI(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [OTPRateThrottle]
+
     def post(self, request):
         try:
             mobile_number = request.data.get('mobile_number')
-            otp = request.data.get('otp')
+            otp = str(request.data.get('otp') or '')
             new_password = request.data.get('new_password')
-            
+
             if not all([mobile_number, otp, new_password]):
                 return Response({'error': 'Mobile number, OTP, and new password are required.'}, status=status.HTTP_400_BAD_REQUEST)
-                
-            otp_obj = OTPVerification.objects.filter(mobile_number=mobile_number).first()
-            if not otp_obj:
-                return Response({'error': 'No OTP found for this mobile number.'}, status=status.HTTP_400_BAD_REQUEST)
-                
-            is_valid_otp = getattr(settings, 'OTP_TEST_MODE', False) or (otp_obj.is_valid() and otp_obj.otp == otp)
-            if not is_valid_otp:
-                return Response({'error': 'Invalid or expired OTP.'}, status=status.HTTP_400_BAD_REQUEST)
-                
-            user = CustomUser.objects.filter(mobile_number=mobile_number).first() or CustomUser.objects.filter(username=mobile_number).first()
-            if not user:
-                return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
 
-            # Reset password
+            otp_obj = OTPVerification.objects.filter(mobile_number=mobile_number).first()
+            if not otp_obj or not otp_obj.check_otp(otp):
+                return Response({'error': 'Invalid or expired OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+
+            user = (CustomUser.objects.filter(mobile_number=mobile_number).first()
+                    or CustomUser.objects.filter(username=mobile_number).first())
+            if not user:
+                return Response({'error': 'Invalid or expired OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+
+            from django.contrib.auth.password_validation import validate_password
+            from django.core.exceptions import ValidationError
+            try:
+                validate_password(new_password, user)
+            except ValidationError as e:
+                return Response({'error': ' '.join(e.messages)}, status=status.HTTP_400_BAD_REQUEST)
+
             user.set_password(new_password)
             user.save()
-
-            # Clean up OTP
+            Token.objects.filter(user=user).delete()  # log out old sessions
             otp_obj.delete()
-
             return Response({'message': 'Password reset successfully.'}, status=status.HTTP_200_OK)
-        except Exception as e:
-            logger.error(f"Error in ResetPasswordAPI: {str(e)}")
-            return Response({
-                'error': 'Password reset failed due to a server error.',
-                'detail': str(e)
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        except Exception:
+            logger.exception("Error in ResetPasswordAPI")
+            return Response({'error': 'Password reset failed due to a server error.'},
+                            status=status.HTTP_500_INTERNAL_SERVER_ERROR)
